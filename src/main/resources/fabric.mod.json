@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "furgame",
+  "version": "${version}",
+  "name": "FurGame",
+  "description": "Competitive team game event server mod for Minecraft 1.21.1",
+  "authors": [
+    "Avelc"
+  ],
+  "environment": "*",
+  "entrypoints": {
+    "server": [
+      "com.puffspark.furgame.FurGameServer"
+    ]
+  },
+  "mixins": [
+    "furgame.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}

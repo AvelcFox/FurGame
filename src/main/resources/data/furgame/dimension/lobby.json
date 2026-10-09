@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:overworld",
+  "generator": {
+    "type": "minecraft:flat",
+    "settings": {
+      "layers": [
+        {
+          "block": "minecraft:bedrock",
+          "height": 1
+        },
+        {
+          "block": "minecraft:stone",
+          "height": 127
+        },
+        {
+          "block": "minecraft:smooth_quartz",
+          "height": 1
+        }
+      ],
+      "biome": "minecraft:the_void",
+      "structure_overrides": []
+    }
+  }
+}
