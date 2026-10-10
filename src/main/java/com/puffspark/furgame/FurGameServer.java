@@ -140,6 +140,26 @@ public class FurGameServer implements DedicatedServerModInitializer {
                 if (!gameManager.canDamage(attacker.getUuid(), victim.getUuid())) {
                     return ActionResult.FAIL;
                 }
+                if (raceManager != null && raceManager.isDragonFlying(attacker.getUuid())) {
+                    attacker.sendMessage(Text.literal("§c🐉 Вы не можете атаковать во время полёта!"), true);
+                    return ActionResult.FAIL;
+                }
+                if (raceManager != null && raceManager.isTurtleShieldActive(attacker.getUuid())) {
+                    attacker.sendMessage(Text.literal("§2🐢 Вы не можете атаковать под защитой панциря!"), true);
+                    return ActionResult.FAIL;
+                }
+                // Snake venomous strike
+                if (raceManager != null && raceManager.hasSnakeVenom(attacker.getUuid())) {
+                    raceManager.consumeSnakeVenom(attacker.getUuid());
+                    victim.addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.POISON, 60, 0, false, true));
+                    attacker.sendMessage(Text.literal("§a🐍 [Ядовитый Укус] Враг отравлен ядом!"), true);
+                    victim.sendMessage(Text.literal("§c🐍 Вы отравлены ядовитым укусом змеи!"), true);
+                }
+                // Bee pollen mark extra damage
+                if (raceManager != null && raceManager.checkBeeMark(attacker.getUuid(), victim.getUuid())) {
+                    victim.damage(victim.getServerWorld().getDamageSources().playerAttack(attacker), 1.0f);
+                    attacker.sendMessage(Text.literal("§6🐝 [Пыльца Роя] +1.0 доп. урона по цели!"), true);
+                }
                 // Fox Shadow Strike bonus damage (rebalanced +4.0 damage + Slowness I, no hard stun)
                 if (raceManager != null && raceManager.hasFoxShadowStrike(attacker.getUuid())) {
                     raceManager.consumeFoxShadowStrike(attacker.getUuid());
@@ -169,11 +189,12 @@ public class FurGameServer implements DedicatedServerModInitializer {
                     attacker.sendMessage(Text.literal("§6⚡ [Разрядный Накопитель] Кинетический разряд отбросил цель (+2.0 урона)!"), true);
                 }
 
-                // Raccoon passive combat: hotbar scramble / disorient
+                // Raccoon passive combat: disorient
                 if (raceManager != null && raceManager.getPlayerRace(attacker.getUuid()) == com.puffspark.furgame.race.FurryRace.RACCOON) {
                     if (raceManager.canRaccoonScramble(attacker.getUuid())) {
                         raceManager.recordRaccoonScramble(attacker.getUuid());
-                        com.puffspark.furgame.race.RaceManager.scrambleHotbar(victim);
+                        victim.addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.NAUSEA, 50, 0, false, true));
+                        victim.addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.BLINDNESS, 40, 0, false, true));
                         attacker.sendMessage(Text.literal("§8🦝 [Ловкость лап] Вы дезориентировали противника!"), true);
                     }
                 }
@@ -237,6 +258,18 @@ public class FurGameServer implements DedicatedServerModInitializer {
                             || source.isOf(net.minecraft.entity.damage.DamageTypes.PLAYER_EXPLOSION)) {
                         player.damage(source, amount);
                     }
+                }
+
+                // Owl feather vortex arrow/projectile interception
+                if (raceManager != null && raceManager.isOwlVortexActive(player.getUuid()) && source.getSource() instanceof PersistentProjectileEntity) {
+                    player.getServerWorld().spawnParticles(net.minecraft.particle.ParticleTypes.CLOUD, player.getX(), player.getY() + 1.0, player.getZ(), 12, 0.3, 0.3, 0.3, 0.05);
+                    player.playSound(SoundEvents.ENTITY_PHANTOM_FLAP, 1.2f, 1.4f);
+                    player.sendMessage(Text.literal("§e🦉 [Круг Перьев] Стрела сбита вихрем перьев!"), true);
+                    return false;
+                }
+                // Panda Guardian bond damage absorption
+                if (raceManager != null) {
+                    raceManager.handlePandaBondDamage(player, amount);
                 }
 
                 // 1. Cancel Recall channel on taking damage
@@ -318,6 +351,12 @@ public class FurGameServer implements DedicatedServerModInitializer {
                 if (!held.getName().getString().contains("Дымовая")) {
                     tacticalManager.breakTacticalInvisibility(spe, "§c👁 Использование предмета раскрыло вашу невидимость!");
                 }
+            }
+
+            // Turtle shield check: blocks item use while active
+            if (raceManager != null && raceManager.isTurtleShieldActive(spe.getUuid())) {
+                spe.sendMessage(Text.literal("§2🐢 Вы не можете использовать предметы под защитой панциря!"), true);
+                return TypedActionResult.fail(held);
             }
 
             // Silence check: blocks tactical items and race abilities
@@ -933,6 +972,17 @@ public class FurGameServer implements DedicatedServerModInitializer {
                         || bstate.getBlock() instanceof net.minecraft.block.ButtonBlock
                         || bstate.getBlock() instanceof net.minecraft.block.LeverBlock) {
                     tacticalManager.breakTacticalInvisibility(spe, "§c👁 Действие с блоком раскрыло вашу невидимость!");
+                }
+            }
+
+            if (player instanceof ServerPlayerEntity spe && raceManager != null) {
+                if (raceManager.isDragonFlying(spe.getUuid())) {
+                    spe.sendMessage(Text.literal("§c🐉 Вы не можете взаимодействовать с блоками во время полёта!"), true);
+                    return ActionResult.FAIL;
+                }
+                if (raceManager.isTurtleShieldActive(spe.getUuid())) {
+                    spe.sendMessage(Text.literal("§2🐢 Вы не можете взаимодействовать с блоками под защитой панциря!"), true);
+                    return ActionResult.FAIL;
                 }
             }
 

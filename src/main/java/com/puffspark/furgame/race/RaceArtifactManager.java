@@ -40,6 +40,14 @@ public class RaceArtifactManager {
             case BAT -> Items.AMETHYST_SHARD;
             case OTTER -> Items.PRISMARINE_SHARD;
             case LYNX -> Items.SHEARS;
+            case TURTLE -> Items.TURTLE_HELMET;
+            case OWL -> Items.PHANTOM_MEMBRANE;
+            case SPIDER -> Items.COBWEB;
+            case SNAKE -> Items.POISONOUS_POTATO;
+            case BOAR -> Items.PORKCHOP;
+            case BEE -> Items.HONEYCOMB;
+            case SKUNK -> Items.FERMENTED_SPIDER_EYE;
+            case PANDA -> Items.BAMBOO;
         };
     }
 

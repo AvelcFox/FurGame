@@ -45,7 +45,7 @@ public class RaceManagerTest {
         raceManager.setPlayerRace(bearPlayer, FurryRace.BEAR);
 
         var attrs = adapter.getAppliedAttributes();
-        assertTrue(attrs.stream().anyMatch(a -> a.playerId().equals(bearPlayer) && a.attributeId().equals("max_health") && a.value() == 26.0));
+        assertTrue(attrs.stream().anyMatch(a -> a.playerId().equals(bearPlayer) && a.attributeId().equals("max_health") && a.value() == 24.0));
         assertTrue(attrs.stream().anyMatch(a -> a.playerId().equals(bearPlayer) && a.attributeId().equals("movement_speed") && a.value() == 0.085));
         assertTrue(attrs.stream().anyMatch(a -> a.playerId().equals(bearPlayer) && a.attributeId().equals("scale") && a.value() == 1.15));
 
@@ -146,9 +146,9 @@ public class RaceManagerTest {
     }
 
     @Test
-    @DisplayName("Verify all 16 Furry races have valid IDs, icons, and non-empty perks")
+    @DisplayName("Verify all 24 Furry races have valid IDs, icons, and non-empty perks")
     void testAllRacesValidity() {
-        assertEquals(16, FurryRace.values().length);
+        assertEquals(24, FurryRace.values().length);
         for (FurryRace race : FurryRace.values()) {
             assertNotNull(race.getId());
             assertNotNull(race.getDisplayName());
@@ -165,9 +165,9 @@ public class RaceManagerTest {
     }
 
     @Test
-    @DisplayName("Verify Cat has 6 hearts (12 HP) and Fox has 20 HP, and Cat Nine Lives cooldown")
+    @DisplayName("Verify Cat has 8 hearts (16 HP) and Fox has 20 HP, and Cat Nine Lives cooldown")
     void testNewRaceMechanics() {
-        assertEquals(12.0, FurryRace.CAT.getMaxHealth(), "Cat must have 12.0 HP (6 hearts)");
+        assertEquals(16.0, FurryRace.CAT.getMaxHealth(), "Cat must have 16.0 HP (8 hearts)");
         assertEquals(20.0, FurryRace.FOX.getMaxHealth(), "Fox must have 20.0 HP (10 hearts)");
 
         UUID cat = UUID.randomUUID();

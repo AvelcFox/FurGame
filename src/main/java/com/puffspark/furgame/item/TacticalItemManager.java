@@ -528,7 +528,77 @@ public class TacticalItemManager {
             case "portable_portal" -> createPortablePortal();
             case "last_stand_ward" -> createLastStandWard();
             case "recall_beacon" -> createRecallBeacon();
-            default -> ItemStack.EMPTY;
+            // Batch 2 Tier 1 (Iron)
+            case "soft_feather" -> createSoftFeather();
+            case "bandage_pack" -> createBandagePack();
+            case "rebound_stone" -> createReboundStone();
+            case "emergency_bridge" -> createEmergencyBridge();
+            case "signal_flare" -> createSignalFlare();
+            case "tracker_chalk" -> createTrackerChalk();
+            case "trap_jammer" -> createTrapJammer();
+            case "folding_shelter" -> createFoldingShelter();
+            case "dash_tonic" -> createDashTonic();
+            case "sticky_gel" -> createStickyGel();
+            case "quench_powder" -> createQuenchPowder();
+            case "cushion_pad" -> createCushionPad();
+            case "mimic_block" -> createMimicBlock();
+            case "resource_collector" -> createResourceCollector();
+            case "spring_trap" -> createSpringTrap();
+
+            // Batch 2 Tier 2 (Gold)
+            case "tracker_dart" -> createTrackerDart();
+            case "disruption_net" -> createDisruptionNet();
+            case "false_siren" -> createFalseSiren();
+            case "corrosive_flask" -> createCorrosiveFlask();
+            case "smoke_tag" -> createSmokeTag();
+            case "bridge_cutter" -> createBridgeCutter();
+            case "pain_bolt" -> createPainBolt();
+            case "echo_beacon" -> createEchoBeacon();
+            case "anti_portal_ward" -> createAntiPortalWard();
+            case "illusory_runner" -> createIllusoryRunner();
+            case "noise_capsule" -> createNoiseCapsule();
+            case "trail_obscurer" -> createTrailObscurer();
+            case "rescue_rope" -> createRescueRope();
+            case "tripwire_alarm" -> createTripwireAlarm();
+            case "purifying_capsule" -> createPurifyingCapsule();
+
+            // Batch 2 Tier 3 (Diamond)
+            case "gravity_wedge" -> createGravityWedge();
+            case "prismatic_shield" -> createPrismaticShield();
+            case "revelation_pulse" -> createRevelationPulse();
+            case "anchor_mine" -> createAnchorMine();
+            case "seismic_charge" -> createSeismicCharge();
+            case "resistance_standard" -> createResistanceStandard();
+            case "phase_cloak" -> createPhaseCloak();
+            case "kinetic_boots" -> createKineticBoots();
+            case "splitting_orb" -> createSplittingOrb();
+            case "stabilizer_beacon" -> createStabilizerBeacon();
+            case "sapper_pulse" -> createSapperPulse();
+            case "insurance_capsule" -> createInsuranceCapsule();
+            case "reversal_rune" -> createReversalRune();
+            case "vulnerability_pulse" -> createVulnerabilityPulse();
+            case "adrenaline_injector" -> createAdrenalineInjector();
+
+            // Batch 2 Tier 4 (Emerald)
+            case "retribution_crystal" -> createRetributionCrystal();
+            case "eagle_command" -> createEagleCommand();
+            case "unity_standard" -> createUnityStandard();
+            case "last_step_ward" -> createLastStepWard();
+            case "null_field_prism" -> createNullFieldPrism();
+            case "storm_core" -> createStormCore();
+            case "distant_rift" -> createDistantRift();
+            case "supply_generator" -> createSupplyGenerator();
+            case "fortification_totem" -> createFortificationTotem();
+            case "interception_prism" -> createInterceptionPrism();
+            case "hunter_swarm" -> createHunterSwarm();
+            case "trap_neutralizer" -> createTrapNeutralizer();
+            case "gravity_core" -> createGravityCore();
+            case "breach_brand" -> createBreachBrand();
+            case "cooldown_crystal" -> createCooldownCrystal();
+            default -> {
+                TacticalItemCatalog.ItemSpec spec = TacticalItemCatalog.findById(id);
+                yield spec != null ? createTacticalSpecItem(Items.FEATHER, id) : ItemStack.EMPTY;
+            }
         };
     }
 
@@ -1318,6 +1388,86 @@ public class TacticalItemManager {
         stack.set(DataComponentTypes.ENCHANTMENT_GLINT_OVERRIDE, true);
         return stack;
     }
+
+    public static ItemStack createTacticalSpecItem(Item material, String id) {
+        TacticalItemCatalog.ItemSpec spec = TacticalItemCatalog.findById(id);
+        if (spec == null) return ItemStack.EMPTY;
+        ItemStack stack = new ItemStack(material, 1);
+        setNameAndLore(stack, "§e§l" + spec.name(), List.of(
+            "§8Тактический предмет [BETA]",
+            "§7" + spec.summary()
+        ));
+        stack.set(DataComponentTypes.ENCHANTMENT_GLINT_OVERRIDE, true);
+        return stack;
+    }
+
+    // Batch 2 Tier 1 (Iron)
+    public static ItemStack createSoftFeather() { return createTacticalSpecItem(Items.FEATHER, "soft_feather"); }
+    public static ItemStack createBandagePack() { return createTacticalSpecItem(Items.PAPER, "bandage_pack"); }
+    public static ItemStack createReboundStone() { return createTacticalSpecItem(Items.SLIME_BALL, "rebound_stone"); }
+    public static ItemStack createEmergencyBridge() { return createTacticalSpecItem(Items.WHITE_WOOL, "emergency_bridge"); }
+    public static ItemStack createSignalFlare() { return createTacticalSpecItem(Items.FIREWORK_ROCKET, "signal_flare"); }
+    public static ItemStack createTrackerChalk() { return createTacticalSpecItem(Items.WHITE_DYE, "tracker_chalk"); }
+    public static ItemStack createTrapJammer() { return createTacticalSpecItem(Items.SHEARS, "trap_jammer"); }
+    public static ItemStack createFoldingShelter() { return createTacticalSpecItem(Items.SHIELD, "folding_shelter"); }
+    public static ItemStack createDashTonic() { return createTacticalSpecItem(Items.POTION, "dash_tonic"); }
+    public static ItemStack createStickyGel() { return createTacticalSpecItem(Items.HONEY_BOTTLE, "sticky_gel"); }
+    public static ItemStack createQuenchPowder() { return createTacticalSpecItem(Items.SUGAR, "quench_powder"); }
+    public static ItemStack createCushionPad() { return createTacticalSpecItem(Items.WHITE_CARPET, "cushion_pad"); }
+    public static ItemStack createMimicBlock() { return createTacticalSpecItem(Items.STONE, "mimic_block"); }
+    public static ItemStack createResourceCollector() { return createTacticalSpecItem(Items.HOPPER, "resource_collector"); }
+    public static ItemStack createSpringTrap() { return createTacticalSpecItem(Items.PISTON, "spring_trap"); }
+
+    // Batch 2 Tier 2 (Gold)
+    public static ItemStack createTrackerDart() { return createTacticalSpecItem(Items.ARROW, "tracker_dart"); }
+    public static ItemStack createDisruptionNet() { return createTacticalSpecItem(Items.COBWEB, "disruption_net"); }
+    public static ItemStack createFalseSiren() { return createTacticalSpecItem(Items.BELL, "false_siren"); }
+    public static ItemStack createCorrosiveFlask() { return createTacticalSpecItem(Items.SPLASH_POTION, "corrosive_flask"); }
+    public static ItemStack createSmokeTag() { return createTacticalSpecItem(Items.GUNPOWDER, "smoke_tag"); }
+    public static ItemStack createBridgeCutter() { return createTacticalSpecItem(Items.SHEARS, "bridge_cutter"); }
+    public static ItemStack createPainBolt() { return createTacticalSpecItem(Items.SPECTRAL_ARROW, "pain_bolt"); }
+    public static ItemStack createEchoBeacon() { return createTacticalSpecItem(Items.ECHO_SHARD, "echo_beacon"); }
+    public static ItemStack createAntiPortalWard() { return createTacticalSpecItem(Items.ENDER_EYE, "anti_portal_ward"); }
+    public static ItemStack createIllusoryRunner() { return createTacticalSpecItem(Items.ARMOR_STAND, "illusory_runner"); }
+    public static ItemStack createNoiseCapsule() { return createTacticalSpecItem(Items.NOTE_BLOCK, "noise_capsule"); }
+    public static ItemStack createTrailObscurer() { return createTacticalSpecItem(Items.INK_SAC, "trail_obscurer"); }
+    public static ItemStack createRescueRope() { return createTacticalSpecItem(Items.LEAD, "rescue_rope"); }
+    public static ItemStack createTripwireAlarm() { return createTacticalSpecItem(Items.TRIPWIRE_HOOK, "tripwire_alarm"); }
+    public static ItemStack createPurifyingCapsule() { return createTacticalSpecItem(Items.MILK_BUCKET, "purifying_capsule"); }
+
+    // Batch 2 Tier 3 (Diamond)
+    public static ItemStack createGravityWedge() { return createTacticalSpecItem(Items.ANVIL, "gravity_wedge"); }
+    public static ItemStack createPrismaticShield() { return createTacticalSpecItem(Items.PRISMARINE_SHARD, "prismatic_shield"); }
+    public static ItemStack createRevelationPulse() { return createTacticalSpecItem(Items.GLOW_INK_SAC, "revelation_pulse"); }
+    public static ItemStack createAnchorMine() { return createTacticalSpecItem(Items.HEAVY_WEIGHTED_PRESSURE_PLATE, "anchor_mine"); }
+    public static ItemStack createSeismicCharge() { return createTacticalSpecItem(Items.FIRE_CHARGE, "seismic_charge"); }
+    public static ItemStack createResistanceStandard() { return createTacticalSpecItem(Items.WHITE_BANNER, "resistance_standard"); }
+    public static ItemStack createPhaseCloak() { return createTacticalSpecItem(Items.PHANTOM_MEMBRANE, "phase_cloak"); }
+    public static ItemStack createKineticBoots() { return createTacticalSpecItem(Items.IRON_BOOTS, "kinetic_boots"); }
+    public static ItemStack createSplittingOrb() { return createTacticalSpecItem(Items.MAGMA_CREAM, "splitting_orb"); }
+    public static ItemStack createStabilizerBeacon() { return createTacticalSpecItem(Items.CONDUIT, "stabilizer_beacon"); }
+    public static ItemStack createSapperPulse() { return createTacticalSpecItem(Items.REDSTONE_TORCH, "sapper_pulse"); }
+    public static ItemStack createInsuranceCapsule() { return createTacticalSpecItem(Items.ENDER_CHEST, "insurance_capsule"); }
+    public static ItemStack createReversalRune() { return createTacticalSpecItem(Items.ENCHANTED_BOOK, "reversal_rune"); }
+    public static ItemStack createVulnerabilityPulse() { return createTacticalSpecItem(Items.FERMENTED_SPIDER_EYE, "vulnerability_pulse"); }
+    public static ItemStack createAdrenalineInjector() { return createTacticalSpecItem(Items.BLAZE_POWDER, "adrenaline_injector"); }
+
+    // Batch 2 Tier 4 (Emerald)
+    public static ItemStack createRetributionCrystal() { return createTacticalSpecItem(Items.NETHER_STAR, "retribution_crystal"); }
+    public static ItemStack createEagleCommand() { return createTacticalSpecItem(Items.SPYGLASS, "eagle_command"); }
+    public static ItemStack createUnityStandard() { return createTacticalSpecItem(Items.YELLOW_BANNER, "unity_standard"); }
+    public static ItemStack createLastStepWard() { return createTacticalSpecItem(Items.TOTEM_OF_UNDYING, "last_step_ward"); }
+    public static ItemStack createNullFieldPrism() { return createTacticalSpecItem(Items.SEA_LANTERN, "null_field_prism"); }
+    public static ItemStack createStormCore() { return createTacticalSpecItem(Items.LIGHTNING_ROD, "storm_core"); }
+    public static ItemStack createDistantRift() { return createTacticalSpecItem(Items.CHORUS_FRUIT, "distant_rift"); }
+    public static ItemStack createSupplyGenerator() { return createTacticalSpecItem(Items.DISPENSER, "supply_generator"); }
+    public static ItemStack createFortificationTotem() { return createTacticalSpecItem(Items.OBSIDIAN, "fortification_totem"); }
+    public static ItemStack createInterceptionPrism() { return createTacticalSpecItem(Items.END_ROD, "interception_prism"); }
+    public static ItemStack createHunterSwarm() { return createTacticalSpecItem(Items.BEE_NEST, "hunter_swarm"); }
+    public static ItemStack createTrapNeutralizer() { return createTacticalSpecItem(Items.REDSTONE_LAMP, "trap_neutralizer"); }
+    public static ItemStack createGravityCore() { return createTacticalSpecItem(Items.LODESTONE, "gravity_core"); }
+    public static ItemStack createBreachBrand() { return createTacticalSpecItem(Items.DIAMOND_PICKAXE, "breach_brand"); }
+    public static ItemStack createCooldownCrystal() { return createTacticalSpecItem(Items.AMETHYST_CLUSTER, "cooldown_crystal"); }
 
     public static boolean isLockedItem(ItemStack stack) {
         if (stack == null || stack.isEmpty()) return false;

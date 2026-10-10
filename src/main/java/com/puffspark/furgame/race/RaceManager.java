@@ -39,6 +39,39 @@ public class RaceManager {
         }
     }
 
+    public static class BeeMark {
+        public final UUID markedBy;
+        public int hitsLeft;
+        public final long expiryTick;
+        public BeeMark(UUID markedBy, int hitsLeft, long expiryTick) {
+            this.markedBy = markedBy;
+            this.hitsLeft = hitsLeft;
+            this.expiryTick = expiryTick;
+        }
+    }
+
+    public static class PandaBond {
+        public final UUID pandaUuid;
+        public float absorbedDamage;
+        public final long expiryTick;
+        public PandaBond(UUID pandaUuid, long expiryTick) {
+            this.pandaUuid = pandaUuid;
+            this.absorbedDamage = 0.0f;
+            this.expiryTick = expiryTick;
+        }
+    }
+
+    public static class SpiderWebZone {
+        public final Vec3d center;
+        public final UUID spiderUuid;
+        public final long expiryTick;
+        public SpiderWebZone(Vec3d center, UUID spiderUuid, long expiryTick) {
+            this.center = center;
+            this.spiderUuid = spiderUuid;
+            this.expiryTick = expiryTick;
+        }
+    }
+
     private final ServerAdapter adapter;
     private final FurGameConfig config;
     private final Map<UUID, FurryRace> playerRaces = new ConcurrentHashMap<>();
@@ -56,6 +89,12 @@ public class RaceManager {
     private final Map<UUID, BlockPos> activeBadgerBreachMarks = new ConcurrentHashMap<>();
     private final Map<UUID, Long> activeArcticBlizzards = new ConcurrentHashMap<>();
     private final Map<BlockPos, Long> activeFortifiedBlocks = new ConcurrentHashMap<>();
+    private final Map<UUID, Long> activeTurtleShields = new ConcurrentHashMap<>();
+    private final Map<UUID, Long> activeOwlVortexes = new ConcurrentHashMap<>();
+    private final List<SpiderWebZone> activeSpiderWebZones = new java.util.concurrent.CopyOnWriteArrayList<>();
+    private final Map<UUID, Long> activeSnakeVenoms = new ConcurrentHashMap<>();
+    private final Map<UUID, BeeMark> activeBeeMarks = new ConcurrentHashMap<>();
+    private final Map<UUID, PandaBond> activePandaBonds = new ConcurrentHashMap<>();
     private final Random random = new Random();
     private TeamManager teamManager;
     private Runnable onConfigChanged;
@@ -301,6 +340,47 @@ public class RaceManager {
                     adapter.playSound("entity.cat.purreow", 1.3f, 0.7f);
                     adapter.sendActionBar(playerId, "§cМетка Добычи §7(Охота на цель)");
                 }
+                case TURTLE -> {
+                    adapter.applyStatusEffect(playerId, "resistance", 60, 1, false, true);
+                    adapter.applyStatusEffect(playerId, "slowness", 60, 3, false, true);
+                    adapter.playSound("item.shield.block", 1.4f, 0.8f);
+                    adapter.sendActionBar(playerId, "§2Панцирный Заслон §7(-40% урона на 3с)");
+                }
+                case OWL -> {
+                    adapter.applyStatusEffect(playerId, "slow_falling", 60, 0, false, true);
+                    adapter.playSound("entity.phantom.flap", 1.4f, 1.2f);
+                    adapter.sendActionBar(playerId, "§eКруг Перьев §7(Защита от стрел)");
+                }
+                case SPIDER -> {
+                    adapter.applyStatusEffect(playerId, "speed", 80, 0, false, true);
+                    adapter.playSound("entity.spider.ambient", 1.3f, 1.1f);
+                    adapter.sendActionBar(playerId, "§8Паутина Перехвата §7(Сеть 3х3)");
+                }
+                case SNAKE -> {
+                    adapter.applyStatusEffect(playerId, "speed", 100, 1, false, true);
+                    adapter.playSound("entity.silverfish.step", 1.3f, 0.7f);
+                    adapter.sendActionBar(playerId, "§aЯдовитый Укус §7(Яд на следующую атаку)");
+                }
+                case BOAR -> {
+                    adapter.addPlayerVelocity(playerId, 1.8, 0.2, 0.0);
+                    adapter.playSound("entity.hoglin.attack", 1.4f, 0.9f);
+                    adapter.sendActionBar(playerId, "§cПролом §7(Ударный рывок)");
+                }
+                case BEE -> {
+                    adapter.applyStatusEffect(playerId, "speed", 80, 1, false, true);
+                    adapter.playSound("entity.bee.loop", 1.4f, 1.2f);
+                    adapter.sendActionBar(playerId, "§6Пыльца Охотника §7(Метка роя)");
+                }
+                case SKUNK -> {
+                    adapter.applyStatusEffect(playerId, "resistance", 60, 0, false, true);
+                    adapter.playSound("entity.llama.spit", 1.4f, 0.8f);
+                    adapter.sendActionBar(playerId, "§7Едкое Облако §7(Слабость и замедление врагов)");
+                }
+                case PANDA -> {
+                    adapter.applyStatusEffect(playerId, "resistance", 120, 0, false, true);
+                    adapter.playSound("entity.panda.ambient", 1.3f, 1.0f);
+                    adapter.sendActionBar(playerId, "§fПлечом к Плечу §7(Связь с союзником)");
+                }
             }
         }
         return true;
@@ -378,24 +458,24 @@ public class RaceManager {
                 adapter.playSound("block.bell.resonate", 1.5f, 0.6f);
                 world.spawnParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, player.getX(), player.getY() + 1.0, player.getZ(), 35, 0.6, 0.6, 0.6, 0.03);
 
-                // Allies buff: Strength II + Speed I for 8s
-                adapter.applyStatusEffect(uuid, "strength", 160, 1, false, true);
-                adapter.applyStatusEffect(uuid, "speed", 160, 0, false, true);
+                // Allies buff: Strength I + Speed I for 6s (120 ticks)
+                adapter.applyStatusEffect(uuid, "strength", 120, 0, false, true);
+                adapter.applyStatusEffect(uuid, "speed", 120, 0, false, true);
 
                 Box box = player.getBoundingBox().expand(16.0);
                 for (ServerPlayerEntity target : world.getEntitiesByClass(ServerPlayerEntity.class, box, p -> p != player && p.isAlive() && !p.isSpectator())) {
                     boolean ally = teamManager != null && teamManager.areTeammates(uuid, target.getUuid());
                     double dist = target.distanceTo(player);
                     if (ally) {
-                        adapter.applyStatusEffect(target.getUuid(), "strength", 160, 1, false, true);
-                        adapter.applyStatusEffect(target.getUuid(), "speed", 160, 0, false, true);
-                        adapter.sendActionBar(target.getUuid(), "§a🐺 Вой стаи: +Сила II, +Скорость I");
+                        adapter.applyStatusEffect(target.getUuid(), "strength", 120, 0, false, true);
+                        adapter.applyStatusEffect(target.getUuid(), "speed", 120, 0, false, true);
+                        adapter.sendActionBar(target.getUuid(), "§a🐺 Вой стаи: +Сила I, +Скорость I");
                     } else if (dist <= 14.0) {
-                        // Combat Disorientation / Concussion Debuff (reduced to 4.5s)
-                        target.addStatusEffect(new StatusEffectInstance(StatusEffects.NAUSEA, 90, 1, false, true)); // 4.5s Nausea
-                        target.addStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS, 90, 1, false, true)); // 4.5s Weakness II
-                        target.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 90, 1, false, true)); // 4.5s Slowness II
-                        target.addStatusEffect(new StatusEffectInstance(StatusEffects.MINING_FATIGUE, 90, 1, false, true));
+                        // Combat Disorientation / Concussion Debuff (4s = 80 ticks)
+                        target.addStatusEffect(new StatusEffectInstance(StatusEffects.NAUSEA, 80, 0, false, true));
+                        target.addStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS, 80, 0, false, true));
+                        target.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 80, 0, false, true));
+                        target.addStatusEffect(new StatusEffectInstance(StatusEffects.MINING_FATIGUE, 80, 0, false, true));
                         target.playSound(SoundEvents.BLOCK_BELL_RESONATE, 1.5f, 0.6f);
                         target.sendMessage(Text.literal("§c🐺 Вы оглушены грозным воем волка!"), true);
                     }
@@ -451,10 +531,10 @@ public class RaceManager {
                 adapter.sendActionBar(uuid, "§fСупер-Прыжок §7(Приземлитесь для сейсмического удара)");
             }
             case DRAGON -> {
-                // Rebalanced dragon flight to 10s (200 ticks)
-                dragonFlightActive.put(uuid, currentTick + 200);
-                adapter.applyStatusEffect(uuid, "slow_falling", 200, 0, false, true);
-                adapter.applyStatusEffect(uuid, "resistance", 200, 0, false, true);
+                // Rebalanced dragon flight to 6s (120 ticks)
+                dragonFlightActive.put(uuid, currentTick + 120);
+                adapter.applyStatusEffect(uuid, "slow_falling", 120, 0, false, true);
+                adapter.applyStatusEffect(uuid, "resistance", 120, 0, false, true);
                 player.addVelocity(look.x * 0.5, 1.0, look.z * 0.5);
                 player.velocityModified = true;
                 player.fallDistance = 0f;
@@ -483,7 +563,7 @@ public class RaceManager {
                         }
                     }
                 }
-                adapter.sendActionBar(uuid, "§cДраконье Парение §7(Полет 10с · Пламя " + (int)maxRange + "м)");
+                adapter.sendActionBar(uuid, "§cДраконье Парение §7(Полет 6с · Пламя " + (int)maxRange + "м)");
             }
             case RACCOON -> {
                 adapter.playSound("entity.generic.explode", 0.9f, 1.5f);
@@ -498,12 +578,12 @@ public class RaceManager {
                         adapter.applyStatusEffect(target.getUuid(), "nausea", 50, 0, false, true);
                         adapter.applyStatusEffect(target.getUuid(), "slowness", 50, 1, false, true);
 
-                        // Pickpocket: Steal up to 8 iron from nearby enemy
+                        // Pickpocket: Steal up to 4 iron from nearby enemy
                         if (target.distanceTo(player) <= 3.5) {
                             int count = 0;
                             for (ItemStack s : target.getInventory().main) {
                                 if (s.isOf(Items.IRON_INGOT)) {
-                                    int take = Math.min(s.getCount(), 8);
+                                    int take = Math.min(s.getCount(), 4);
                                     s.decrement(take);
                                     player.getInventory().offerOrDrop(new ItemStack(Items.IRON_INGOT, take));
                                     count += take;
@@ -535,10 +615,10 @@ public class RaceManager {
                         target.setVelocity(0, 0, 0);
                         target.velocityModified = true;
 
-                        // Rebalanced STUN: 1.5s (30 ticks)
-                        target.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 30, 6, false, true));
-                        target.addStatusEffect(new StatusEffectInstance(StatusEffects.MINING_FATIGUE, 30, 2, false, true));
-                        target.addStatusEffect(new StatusEffectInstance(StatusEffects.BLINDNESS, 30, 0, false, true));
+                        // Rebalanced STUN: 0.9s (18 ticks)
+                        target.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 18, 6, false, true));
+                        target.addStatusEffect(new StatusEffectInstance(StatusEffects.MINING_FATIGUE, 18, 2, false, true));
+                        target.addStatusEffect(new StatusEffectInstance(StatusEffects.BLINDNESS, 18, 0, false, true));
                         target.playSound(SoundEvents.BLOCK_ANVIL_LAND, 1.2f, 1.2f);
                         target.playSound(SoundEvents.ITEM_SHIELD_BREAK, 1.2f, 0.8f);
                         world.spawnParticles(ParticleTypes.ANGRY_VILLAGER, target.getX(), target.getY() + 1.8, target.getZ(), 8, 0.3, 0.3, 0.3, 0.05);
@@ -568,8 +648,8 @@ public class RaceManager {
                 Box box = player.getBoundingBox().expand(7.0);
                 for (ServerPlayerEntity target : world.getEntitiesByClass(ServerPlayerEntity.class, box, p -> p != player && p.isAlive() && !p.isSpectator())) {
                     if (teamManager == null || !teamManager.areTeammates(uuid, target.getUuid())) {
-                        target.addStatusEffect(new StatusEffectInstance(StatusEffects.BLINDNESS, 80, 0, false, true));
-                        target.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 80, 1, false, true));
+                        target.addStatusEffect(new StatusEffectInstance(StatusEffects.BLINDNESS, 40, 0, false, true));
+                        target.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 40, 1, false, true));
                         target.sendMessage(Text.literal("§b❄ Белая Мгла песца окутала вас метелью!"), true);
                     }
                 }
@@ -721,6 +801,120 @@ public class RaceManager {
                     adapter.sendActionBar(uuid, "§cОхотничий Спринт §7(Скорость II на 6с)");
                 }
             }
+            case TURTLE -> {
+                activeTurtleShields.put(uuid, currentTick + 60); // 3s
+                adapter.applyStatusEffect(uuid, "resistance", 60, 1, false, true); // -40% damage
+                adapter.applyStatusEffect(uuid, "slowness", 60, 3, false, true); // -60% speed
+                world.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ITEM_SHIELD_BLOCK, net.minecraft.sound.SoundCategory.PLAYERS, 1.5f, 0.8f);
+                world.spawnParticles(ParticleTypes.ENCHANTED_HIT, player.getX(), player.getY() + 0.8, player.getZ(), 20, 0.4, 0.4, 0.4, 0.05);
+                adapter.sendActionBar(uuid, "§2Панцирный Заслон §7(-40% урона, действия заблокированы)");
+            }
+            case OWL -> {
+                activeOwlVortexes.put(uuid, currentTick + 50); // 2.5s
+                world.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ENTITY_PHANTOM_FLAP, net.minecraft.sound.SoundCategory.PLAYERS, 1.6f, 1.2f);
+                world.spawnParticles(ParticleTypes.CLOUD, player.getX(), player.getY() + 1.0, player.getZ(), 25, 0.6, 0.6, 0.6, 0.05);
+                adapter.sendActionBar(uuid, "§eКруг Перьев §7(Сбивает летящие стрелы)");
+            }
+            case SPIDER -> {
+                activeSpiderWebZones.add(new SpiderWebZone(player.getPos(), uuid, currentTick + 80)); // 4s
+                world.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ENTITY_SPIDER_AMBIENT, net.minecraft.sound.SoundCategory.PLAYERS, 1.4f, 1.0f);
+                world.spawnParticles(ParticleTypes.ITEM_COBWEB, player.getX(), player.getY() + 0.2, player.getZ(), 30, 1.2, 0.2, 1.2, 0.02);
+                adapter.sendActionBar(uuid, "§8Паутина Перехвата §7(Сеть 3х3 замедляет врагов)");
+            }
+            case SNAKE -> {
+                activeSnakeVenoms.put(uuid, currentTick + 100); // 5s to hit
+                world.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ENTITY_SILVERFISH_STEP, net.minecraft.sound.SoundCategory.PLAYERS, 1.4f, 0.8f);
+                world.spawnParticles(ParticleTypes.WITCH, player.getX(), player.getY() + 0.8, player.getZ(), 15, 0.3, 0.3, 0.3, 0.02);
+                adapter.sendActionBar(uuid, "§aЯдовитый Укус §7(Следующая атака отравит врага)");
+            }
+            case BOAR -> {
+                Vec3d rushVel = new Vec3d(look.x * 1.8, 0.25, look.z * 1.8);
+                player.setVelocity(rushVel);
+                player.velocityModified = true;
+                player.fallDistance = 0f;
+                world.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ENTITY_HOGLIN_ATTACK, net.minecraft.sound.SoundCategory.PLAYERS, 1.5f, 0.9f);
+                world.spawnParticles(ParticleTypes.CRIT, player.getX(), player.getY() + 0.5, player.getZ(), 20, 0.4, 0.3, 0.4, 0.05);
+
+                Box boarBox = player.getBoundingBox().expand(2.5);
+                for (ServerPlayerEntity target : world.getEntitiesByClass(ServerPlayerEntity.class, boarBox, p -> p != player && p.isAlive() && !p.isSpectator())) {
+                    if (teamManager == null || !teamManager.areTeammates(uuid, target.getUuid())) {
+                        target.damage(world.getDamageSources().playerAttack(player), 4.0f);
+                        Vec3d push = look.normalize().multiply(1.3).add(0, 0.3, 0);
+                        target.setVelocity(push);
+                        target.velocityModified = true;
+                        target.sendMessage(Text.literal("§c🐗 Кабан протаранил вас с разбега!"), true);
+                    }
+                }
+                adapter.sendActionBar(uuid, "§cПролом §7(Ударный рывок вперед)");
+            }
+            case BEE -> {
+                ServerPlayerEntity markTarget = null;
+                double bestDist = 13.0;
+                Box beeBox = player.getBoundingBox().expand(12.0);
+                for (ServerPlayerEntity target : world.getEntitiesByClass(ServerPlayerEntity.class, beeBox, p -> p != player && p.isAlive() && !p.isSpectator())) {
+                    if (teamManager == null || !teamManager.areTeammates(uuid, target.getUuid())) {
+                        double d = target.distanceTo(player);
+                        Vec3d toTarget = target.getPos().subtract(player.getPos()).normalize();
+                        if (d < bestDist && look.dotProduct(toTarget) > 0.3) {
+                            bestDist = d;
+                            markTarget = target;
+                        }
+                    }
+                }
+                if (markTarget != null) {
+                    activeBeeMarks.put(markTarget.getUuid(), new BeeMark(uuid, 2, currentTick + 80)); // 4s
+                    markTarget.addStatusEffect(new StatusEffectInstance(StatusEffects.GLOWING, 80, 0, false, true));
+                    world.playSound(null, markTarget.getX(), markTarget.getY(), markTarget.getZ(), SoundEvents.ENTITY_BEE_POLLINATE, net.minecraft.sound.SoundCategory.PLAYERS, 1.5f, 1.2f);
+                    markTarget.sendMessage(Text.literal("§6🐝 На вас осела пыльца роя! Первые 2 удара нанесут доп. урон!"), true);
+                    adapter.sendActionBar(uuid, "§6Пыльца Охотника §7(Помечен: §e" + markTarget.getName().getString() + "§7)");
+                } else {
+                    adapter.applyStatusEffect(uuid, "speed", 80, 0, false, true);
+                    adapter.sendActionBar(uuid, "§6Полёт Роя §7(Скорость I на 4с)");
+                }
+            }
+            case SKUNK -> {
+                world.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ENTITY_LLAMA_SPIT, net.minecraft.sound.SoundCategory.PLAYERS, 1.4f, 0.7f);
+                for (double d = 1.0; d <= 5.0; d += 0.8) {
+                    Vec3d pt = player.getEyePos().add(look.multiply(d));
+                    world.spawnParticles(ParticleTypes.SQUID_INK, pt.x, pt.y - 0.2, pt.z, 6, 0.3, 0.3, 0.3, 0.02);
+                }
+                Box coneBox = player.getBoundingBox().expand(5.0);
+                for (ServerPlayerEntity target : world.getEntitiesByClass(ServerPlayerEntity.class, coneBox, p -> p != player && p.isAlive() && !p.isSpectator())) {
+                    if (teamManager == null || !teamManager.areTeammates(uuid, target.getUuid())) {
+                        Vec3d dir = target.getPos().subtract(player.getPos());
+                        if (dir.length() <= 5.5 && dir.normalize().dotProduct(look) > 0.3) {
+                            target.addStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS, 40, 0, false, true));
+                            target.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 50, 0, false, true));
+                            target.sendMessage(Text.literal("§7🦨 Вас накрыло едкое облако скунса!"), true);
+                        }
+                    }
+                }
+                adapter.sendActionBar(uuid, "§7Едкое Облако §7(Враги ослаблены)");
+            }
+            case PANDA -> {
+                ServerPlayerEntity allyTarget = null;
+                double bestDist = 9.0;
+                Box pandaBox = player.getBoundingBox().expand(8.0);
+                for (ServerPlayerEntity target : world.getEntitiesByClass(ServerPlayerEntity.class, pandaBox, p -> p != player && p.isAlive() && !p.isSpectator())) {
+                    if (teamManager != null && teamManager.areTeammates(uuid, target.getUuid())) {
+                        double d = target.distanceTo(player);
+                        if (d < bestDist) {
+                            bestDist = d;
+                            allyTarget = target;
+                        }
+                    }
+                }
+                if (allyTarget != null) {
+                    activePandaBonds.put(allyTarget.getUuid(), new PandaBond(uuid, currentTick + 120)); // 6s
+                    world.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ENTITY_PANDA_AMBIENT, net.minecraft.sound.SoundCategory.PLAYERS, 1.4f, 1.0f);
+                    world.spawnParticles(ParticleTypes.HEART, allyTarget.getX(), allyTarget.getY() + 1.2, allyTarget.getZ(), 8, 0.3, 0.3, 0.3, 0.02);
+                    allyTarget.sendMessage(Text.literal("§f🐼 Панда защищает вас узами стража (20% урона поглощается)!"), true);
+                    adapter.sendActionBar(uuid, "§fПлечом к Плечу §7(Связь с: §e" + allyTarget.getName().getString() + "§7)");
+                } else {
+                    adapter.applyStatusEffect(uuid, "resistance", 100, 0, false, true);
+                    adapter.sendActionBar(uuid, "§fСтойкость Панды §7(Сопротивление I на 5с)");
+                }
+            }
         }
         return true;
     }
@@ -773,17 +967,103 @@ public class RaceManager {
 
         player.setHealth(4.0f);
         player.clearStatusEffects();
-        player.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, 50, 4, false, true)); // Resistance V (Invulnerability) for 2.5s
-        player.addStatusEffect(new StatusEffectInstance(StatusEffects.INVISIBILITY, 80, 0, false, true)); // 4.0s
-        player.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, 80, 2, false, true)); // Speed III for 4.0s
-        player.addStatusEffect(new StatusEffectInstance(StatusEffects.REGENERATION, 80, 1, false, true));
+        player.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, 20, 4, false, true)); // Resistance V (Invulnerability) for 1.0s (20 ticks)
+        player.addStatusEffect(new StatusEffectInstance(StatusEffects.INVISIBILITY, 60, 0, false, true)); // 3.0s
+        player.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, 60, 2, false, true)); // Speed III for 3.0s
+        player.addStatusEffect(new StatusEffectInstance(StatusEffects.REGENERATION, 60, 1, false, true));
 
         player.playSound(SoundEvents.ITEM_TOTEM_USE, 1.4f, 1.2f);
         player.playSound(SoundEvents.ENTITY_CAT_HISS, 1.5f, 1.0f);
         player.getServerWorld().spawnParticles(ParticleTypes.TOTEM_OF_UNDYING, player.getX(), player.getY() + 1.0, player.getZ(), 40, 0.4, 0.4, 0.4, 0.1);
         player.getServerWorld().spawnParticles(ParticleTypes.FLASH, player.getX(), player.getY() + 1.0, player.getZ(), 2, 0, 0, 0, 0);
 
-        player.sendMessage(Text.literal("§e🐱 [9 Жизней] Ваша кошачья душа спасла вас от гибели! Активировано бессмертие, невидимость и ускорение!"), false);
+        player.sendMessage(Text.literal("§e🐱 [9 Жизней] Ваша кошачья душа спасла вас от гибели! 4 HP, бессмертие на 1с и ускорение!"), false);
+    }
+
+    public boolean isTurtleShieldActive(UUID uuid) {
+        Long expiry = activeTurtleShields.get(uuid);
+        return expiry != null && (adapter != null ? adapter.getCurrentTick() : 0) <= expiry;
+    }
+
+    public boolean isOwlVortexActive(UUID uuid) {
+        Long expiry = activeOwlVortexes.get(uuid);
+        return expiry != null && (adapter != null ? adapter.getCurrentTick() : 0) <= expiry;
+    }
+
+    public boolean hasSnakeVenom(UUID uuid) {
+        Long expiry = activeSnakeVenoms.get(uuid);
+        return expiry != null && (adapter != null ? adapter.getCurrentTick() : 0) <= expiry;
+    }
+
+    public void consumeSnakeVenom(UUID uuid) {
+        activeSnakeVenoms.remove(uuid);
+    }
+
+    public boolean checkBeeMark(UUID attackerUuid, UUID victimUuid) {
+        BeeMark mark = activeBeeMarks.get(victimUuid);
+        if (mark == null) return false;
+        long currentTick = adapter != null ? adapter.getCurrentTick() : 0;
+        if (currentTick > mark.expiryTick || mark.hitsLeft <= 0) {
+            activeBeeMarks.remove(victimUuid);
+            return false;
+        }
+        mark.hitsLeft--;
+        if (mark.hitsLeft <= 0) {
+            activeBeeMarks.remove(victimUuid);
+        }
+        return true;
+    }
+
+    public void handlePandaBondDamage(ServerPlayerEntity victim, float damage) {
+        if (victim == null) return;
+        PandaBond bond = activePandaBonds.get(victim.getUuid());
+        if (bond == null) return;
+        long currentTick = adapter != null ? adapter.getCurrentTick() : 0;
+        if (currentTick > bond.expiryTick) {
+            activePandaBonds.remove(victim.getUuid());
+            return;
+        }
+        float toAbsorb = Math.min(damage * 0.2f, 4.0f - bond.absorbedDamage);
+        if (toAbsorb > 0) {
+            bond.absorbedDamage += toAbsorb;
+            if (bond.absorbedDamage >= 4.0f) {
+                activePandaBonds.remove(victim.getUuid());
+            }
+            if (com.puffspark.furgame.FurGameServer.getInstance() != null) {
+                var srv = com.puffspark.furgame.FurGameServer.getInstance().getServer();
+                if (srv != null && srv.getPlayerManager() != null) {
+                    var pandaPlayer = srv.getPlayerManager().getPlayer(bond.pandaUuid);
+                    if (pandaPlayer != null && pandaPlayer.isAlive() && pandaPlayer.getServerWorld() == victim.getServerWorld()) {
+                        pandaPlayer.damage(victim.getServerWorld().getDamageSources().playerAttack(pandaPlayer), toAbsorb);
+                        pandaPlayer.sendMessage(Text.literal("§f🐼 [Плечом к плечу] Вы поглотили §e" + String.format("%.1f", toAbsorb) + " HP §fурона по союзнику!"), true);
+                        victim.sendMessage(Text.literal("§f🐼 Панда приняла на себя часть вашего урона!"), true);
+                    }
+                }
+            }
+        }
+    }
+
+    public void resetAll() {
+        abilityCooldowns.clear();
+        foxShadowStrikeActive.clear();
+        foxGuaranteedDodge.clear();
+        activeBearCharges.clear();
+        activeRabbitSlams.clear();
+        dragonFlightActive.clear();
+        dragonFlapCooldowns.clear();
+        catNineLivesCooldowns.clear();
+        raccoonScrambleCooldowns.clear();
+        activeLynxMarks.clear();
+        lynxLastCombatTick.clear();
+        activeBadgerBreachMarks.clear();
+        activeArcticBlizzards.clear();
+        activeFortifiedBlocks.clear();
+        activeTurtleShields.clear();
+        activeOwlVortexes.clear();
+        activeSpiderWebZones.clear();
+        activeSnakeVenoms.clear();
+        activeBeeMarks.clear();
+        activePandaBonds.clear();
     }
 
     public boolean hasFoxShadowStrike(UUID uuid) {
@@ -1113,6 +1393,33 @@ public class RaceManager {
         // 4. Fox Prowl (stealth sneaking agility)
         if (race == FurryRace.FOX && player.isSneaking()) {
             player.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, 30, 0, false, false));
+        }
+
+        // 5. Spider Wall Climb
+        if (race == FurryRace.SPIDER && player.isSneaking() && player.horizontalCollision) {
+            Vec3d v = player.getVelocity();
+            player.setVelocity(v.x, 0.18, v.z);
+            player.velocityModified = true;
+            player.fallDistance = 0f;
+        }
+
+        // 6. Spider Web Zone Slow Check
+        for (SpiderWebZone zone : activeSpiderWebZones) {
+            if (currentTick > zone.expiryTick) {
+                activeSpiderWebZones.remove(zone);
+                continue;
+            }
+            if (player.getPos().distanceTo(zone.center) <= 2.5) {
+                boolean isEnemy = teamManager == null || !teamManager.areTeammates(uuid, zone.spiderUuid);
+                if (isEnemy) {
+                    player.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 20, 1, false, true));
+                }
+            }
+        }
+
+        // 7. Boar Straight Sprint
+        if (race == FurryRace.BOAR && player.isSprinting()) {
+            player.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, 25, 0, false, false));
         }
     }
 }

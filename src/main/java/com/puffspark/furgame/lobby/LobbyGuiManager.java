@@ -143,6 +143,7 @@ public class LobbyGuiManager {
 
     private static final Map<Integer, FurryRace> RACE_SLOTS = new LinkedHashMap<>();
     static {
+        // Row 1 (slots 10..17): 8 Base Races
         RACE_SLOTS.put(10, FurryRace.FOX);
         RACE_SLOTS.put(11, FurryRace.WOLF);
         RACE_SLOTS.put(12, FurryRace.CAT);
@@ -152,14 +153,25 @@ public class LobbyGuiManager {
         RACE_SLOTS.put(16, FurryRace.RACCOON);
         RACE_SLOTS.put(17, FurryRace.DEER);
 
-        RACE_SLOTS.put(28, FurryRace.ARCTIC_FOX);
-        RACE_SLOTS.put(29, FurryRace.CROW);
-        RACE_SLOTS.put(30, FurryRace.BADGER);
-        RACE_SLOTS.put(31, FurryRace.GOAT);
-        RACE_SLOTS.put(32, FurryRace.BEAVER);
-        RACE_SLOTS.put(33, FurryRace.BAT);
-        RACE_SLOTS.put(34, FurryRace.OTTER);
-        RACE_SLOTS.put(35, FurryRace.LYNX);
+        // Row 2 (slots 19..26): 8 Beta Races (Batch 1)
+        RACE_SLOTS.put(19, FurryRace.ARCTIC_FOX);
+        RACE_SLOTS.put(20, FurryRace.CROW);
+        RACE_SLOTS.put(21, FurryRace.BADGER);
+        RACE_SLOTS.put(22, FurryRace.GOAT);
+        RACE_SLOTS.put(23, FurryRace.BEAVER);
+        RACE_SLOTS.put(24, FurryRace.BAT);
+        RACE_SLOTS.put(25, FurryRace.OTTER);
+        RACE_SLOTS.put(26, FurryRace.LYNX);
+
+        // Row 3 (slots 28..35): 8 Beta Races (Batch 2)
+        RACE_SLOTS.put(28, FurryRace.TURTLE);
+        RACE_SLOTS.put(29, FurryRace.OWL);
+        RACE_SLOTS.put(30, FurryRace.SPIDER);
+        RACE_SLOTS.put(31, FurryRace.SNAKE);
+        RACE_SLOTS.put(32, FurryRace.BOAR);
+        RACE_SLOTS.put(33, FurryRace.BEE);
+        RACE_SLOTS.put(34, FurryRace.SKUNK);
+        RACE_SLOTS.put(35, FurryRace.PANDA);
     }
 
     public void openRaceSelector(ServerPlayerEntity player) {
@@ -186,7 +198,7 @@ public class LobbyGuiManager {
         inv.setStack(8, goldBlock.copy());
 
         ItemStack goldGlass = new ItemStack(Items.YELLOW_STAINED_GLASS_PANE);
-        goldGlass.set(DataComponentTypes.CUSTOM_NAME, Text.literal("§6§l✦ ВЫБОР ФУРРИ РАСЫ ✦"));
+        goldGlass.set(DataComponentTypes.CUSTOM_NAME, Text.literal("§6§l✦ ВЫБОР ФУРРИ РАСЫ (24 КЛАССА) ✦"));
         for (int c = 1; c <= 7; c++) {
             inv.setStack(c, goldGlass.copy());
         }
@@ -195,17 +207,16 @@ public class LobbyGuiManager {
         ItemStack darkPane = new ItemStack(Items.BLACK_STAINED_GLASS_PANE);
         darkPane.set(DataComponentTypes.CUSTOM_NAME, Text.literal("§7 "));
         int[] darkSlots = {
-            9, 18, 19, 20, 21, 23, 24, 25, 26,
-            27, 36, 37, 38, 39, 40, 41, 42, 43, 44,
+            9, 18, 27, 36, 37, 38, 39, 41, 42, 43, 44,
             46, 47, 48, 50, 51, 52
         };
         for (int slot : darkSlots) {
             inv.setStack(slot, darkPane.copy());
         }
 
-        ItemStack betaBanner = new ItemStack(Items.LIGHT_BLUE_STAINED_GLASS_PANE);
-        betaBanner.set(DataComponentTypes.CUSTOM_NAME, Text.literal("§b§l✦ НОВЫЕ КЛАССЫ [BETA] (Ниже) ✦"));
-        inv.setStack(22, betaBanner);
+        ItemStack banner = new ItemStack(Items.LIGHT_BLUE_STAINED_GLASS_PANE);
+        banner.set(DataComponentTypes.CUSTOM_NAME, Text.literal("§b§l✦ 24 СБАЛАНСИРОВАННЫЕ РАСЫ FURGAME ✦"));
+        inv.setStack(40, banner);
 
         FurryRace currentRace = (raceManager != null) ? raceManager.getPlayerRace(player.getUuid()) : null;
 

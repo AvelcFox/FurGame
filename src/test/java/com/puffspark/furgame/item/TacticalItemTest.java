@@ -16,7 +16,7 @@ public class TacticalItemTest {
         List<TacticalItemCatalog.ItemSpec> specs = TacticalItemCatalog.getAllSpecs();
 
         assertNotNull(specs);
-        assertEquals(68, specs.size(), "Must have exactly 68 tactical item specifications (36 base + 32 beta)");
+        assertEquals(128, specs.size(), "Must have exactly 128 tactical item specifications (36 base + 32 beta batch 1 + 60 beta batch 2)");
 
         for (TacticalItemCatalog.ItemSpec spec : specs) {
             assertNotNull(spec.id());
@@ -161,9 +161,9 @@ public class TacticalItemTest {
     }
 
     @Test
-    @DisplayName("Verify all 16 Furry races have abilities and debuffs")
+    @DisplayName("Verify all 24 Furry races have abilities and debuffs")
     void testRaceSpecs() {
-        assertEquals(16, FurryRace.values().length);
+        assertEquals(24, FurryRace.values().length);
         for (FurryRace race : FurryRace.values()) {
             assertNotNull(race.getId());
             assertNotNull(race.getAbilityName());

@@ -724,6 +724,9 @@ public class GameManager {
 
         teamManager.resetMatchState();
         bedManager.reset();
+        if (raceManager != null) {
+            raceManager.resetAll();
+        }
         winningTeamId = null;
 
         adapter.broadcastMessage("§a[!] Match terminated. All players returned to Lobby World. Ready for next match.");
